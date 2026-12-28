@@ -4,6 +4,7 @@ namespace Gifty\Client\Services;
 
 use Gifty\Client\Exceptions\ApiException;
 use Gifty\Client\HttpClient\GiftyHttpClientInterface;
+use Gifty\Client\RequestOptions;
 use Gifty\Client\Resources\AbstractResource;
 use Gifty\Client\Resources\Collection;
 use Gifty\Client\Resources\GiftCard;
@@ -46,53 +47,63 @@ final class GiftCardTransactionService extends AbstractService
 
     /**
      * @param array<string, string|bool|int|array<string, string|int|null>> $options
+     * @param RequestOptions|null $requestOptions
      * @return Collection<AbstractResource>
      * @throws ApiException
      */
-    public function all(array $options = []): Collection
+    public function all(array $options = [], ?RequestOptions $requestOptions = null): Collection
     {
         $transactionService = new TransactionService($this->httpClient);
 
         return $transactionService->all(array_merge([
             'giftcard' => $this->giftCard->getId(),
-        ], $options));
+        ], $options), $requestOptions);
     }
 
     /**
      * @param string $id
+     * @param RequestOptions|null $requestOptions
      * @return AbstractResource
      * @throws ApiException
      */
-    public function get(string $id): AbstractResource
+    public function get(string $id, ?RequestOptions $requestOptions = null): AbstractResource
     {
         $transactionService = new TransactionService($this->httpClient);
 
-        return $transactionService->get($id);
+        return $transactionService->get($id, $requestOptions);
     }
 
     /**
      * @param string $transactionId
      * @param array<string,string|bool|int> $options
+     * @param RequestOptions|null $requestOptions
      * @return Transaction
      * @throws ApiException
      */
-    public function capture(string $transactionId, array $options = []): Transaction
-    {
+    public function capture(
+        string $transactionId,
+        array $options = [],
+        ?RequestOptions $requestOptions = null
+    ): Transaction {
         $transactionService = new TransactionService($this->httpClient);
 
-        return $transactionService->capture($transactionId, $options);
+        return $transactionService->capture($transactionId, $options, $requestOptions);
     }
 
     /**
      * @param string $transactionId
      * @param array<string,string|bool|int> $options
+     * @param RequestOptions|null $requestOptions
      * @return Transaction
      * @throws ApiException
      */
-    public function release(string $transactionId, array $options = []): Transaction
-    {
+    public function release(
+        string $transactionId,
+        array $options = [],
+        ?RequestOptions $requestOptions = null
+    ): Transaction {
         $transactionService = new TransactionService($this->httpClient);
 
-        return $transactionService->release($transactionId, $options);
+        return $transactionService->release($transactionId, $options, $requestOptions);
     }
 }

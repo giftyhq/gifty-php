@@ -2,10 +2,11 @@
 
 namespace Gifty\Client\HttpClient;
 
+use Gifty\Client\Exceptions\ConnectionException;
 use InvalidArgumentException;
 use Psr\Http\Message\ResponseInterface;
 
-final class GiftyHttpClient implements GiftyHttpClientInterface
+final class GiftyHttpClient implements GiftyHttpClientInterface, SupportsRequestHeaders
 {
     /**
      * @var array<string>
@@ -53,9 +54,19 @@ final class GiftyHttpClient implements GiftyHttpClientInterface
      */
     public function request(string $method, string $path, array $options = []): ResponseInterface
     {
+        return $this->requestWithHeaders($method, $path, $options, []);
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function requestWithHeaders(
+        string $method,
+        string $path,
+        array $options,
+        array $headers
+    ): ResponseInterface {
         $url = $this->endpoint . $path;
-        $this->headers['Content-Type'] = 'application/json';
-        $headers = $this->parseHeaders();
         $responseHeaders = [];
 
         // Apply query parameters
@@ -95,7 +106,7 @@ final class GiftyHttpClient implements GiftyHttpClientInterface
                 CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
                 CURLOPT_CUSTOMREQUEST => $method,
                 CURLOPT_POSTFIELDS => json_encode($options),
-                CURLOPT_HTTPHEADER => $headers,
+                CURLOPT_HTTPHEADER => $this->buildHeaders($headers),
                 CURLOPT_HEADERFUNCTION => function ($curl, $header) use (&$responseHeaders) {
                     $len = strlen($header);
                     $header = explode(':', $header, 2);
@@ -111,25 +122,30 @@ final class GiftyHttpClient implements GiftyHttpClientInterface
         );
         $curlResponse = curl_exec($ch);
 
-        if (is_bool($curlResponse)) {
-            $curlResponse = '';
+        if (is_string($curlResponse) === false) {
+            throw new ConnectionException(curl_error($ch), curl_errno($ch));
         }
 
         return $this->buildPsrResponse($curlResponse, $responseHeaders, $ch);
     }
 
     /**
+     * Builds the headers of a single request, without changing the headers of the client.
+     * Header names are case-insensitive, so the last value of a header replaces earlier ones.
+     * @param array<string, string> $requestHeaders
      * @return array<string>
      */
-    private function parseHeaders(): array
+    private function buildHeaders(array $requestHeaders): array
     {
         $headers = [];
 
-        foreach ($this->headers as $header => $value) {
-            $headers[] = $header . ': ' . $value;
+        foreach ([$this->headers, $requestHeaders, ['Content-Type' => 'application/json']] as $source) {
+            foreach ($source as $name => $value) {
+                $headers[strtolower((string)$name)] = $name . ': ' . $value;
+            }
         }
 
-        return $headers;
+        return array_values($headers);
     }
 
     /**

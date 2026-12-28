@@ -24,6 +24,7 @@ final class Transaction extends AbstractResource
         $this->container['type'] = $data['type'] ?? null;
         $this->container['description'] = $data['description'] ?? null;
         $this->container['is_capturable'] = $data['is_capturable'] ?? false;
+        $this->container['is_refundable'] = $data['is_refundable'] ?? false;
         $this->container['captured_at'] = $data['captured_at'] ?? null;
         $this->container['created_at'] = $data['created_at'] ?? null;
         $this->container['refund_details'] = $data['refund_details'] ?? null;
@@ -72,6 +73,11 @@ final class Transaction extends AbstractResource
     public function isCapturable(): bool
     {
         return $this->container['is_capturable'] === true;
+    }
+
+    public function isRefundable(): bool
+    {
+        return $this->container['is_refundable'] === true;
     }
 
     /**

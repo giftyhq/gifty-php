@@ -3,6 +3,7 @@
 namespace Gifty\Client\Services\Operation;
 
 use Gifty\Client\Exceptions\ApiException;
+use Gifty\Client\RequestOptions;
 use Gifty\Client\Resources\AbstractResource;
 use Gifty\Client\Resources\Collection;
 
@@ -10,15 +11,16 @@ trait All
 {
     /**
      * @param array<string, int|bool|string|null> $options
+     * @param RequestOptions|null $requestOptions
      * @return Collection<AbstractResource>
      * @throws ApiException
      */
-    public function all(array $options = []): Collection
+    public function all(array $options = [], ?RequestOptions $requestOptions = null): Collection
     {
         $path = $this->buildApiPath();
-        $response = $this->httpClient->request('GET', $path, [
+        $response = $this->sendRequest('GET', $path, [
             'query' => $options,
-        ]);
+        ], $requestOptions);
         $resources = $this->parseApiResponse($response);
         $resourceClass = $this->getResourceClassPath();
         $collection = new Collection();
