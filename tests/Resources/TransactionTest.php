@@ -47,6 +47,7 @@ final class TransactionTest extends TestCase
         $captured_at = $transaction->getCapturedAt();
         $created_at = $transaction->getCreatedAt();
         $is_capturable = $transaction->isCapturable();
+        $is_refundable = $transaction->isRefundable();
 
         // Assert
         $this->assertSame($expectedOutput['id'], $apiId);
@@ -59,6 +60,7 @@ final class TransactionTest extends TestCase
         $this->assertSame($expectedOutput['captured_at'], $captured_at);
         $this->assertSame($expectedOutput['created_at'], $created_at);
         $this->assertSame($expectedOutput['is_capturable'], $is_capturable);
+        $this->assertSame($expectedOutput['is_refundable'], $is_refundable);
     }
 
     public function testRequireIdToBeProvided(): void
@@ -88,6 +90,7 @@ final class TransactionTest extends TestCase
                     'type' => 'issue',
                     'description' => 'issued',
                     'is_capturable' => true,
+                    'is_refundable' => true,
                     'captured_at' => '2018-11-03T11:41:41+00:00',
                     'created_at' => '2018-11-03T11:41:41+00:00',
                 ],
@@ -99,6 +102,7 @@ final class TransactionTest extends TestCase
                     'type' => 'issue',
                     'description' => 'issued',
                     'is_capturable' => true,
+                    'is_refundable' => true,
                     'captured_at' => '2018-11-03T11:41:41+00:00',
                     'created_at' => '2018-11-03T11:41:41+00:00',
                 ],
@@ -107,6 +111,7 @@ final class TransactionTest extends TestCase
                 [
                     'id' => 'transactionId',
                     'is_capturable' => 'invalid value',
+                    'is_refundable' => 'invalid value',
                 ],
                 [
                     'id' => 'transactionId',
@@ -116,6 +121,7 @@ final class TransactionTest extends TestCase
                     'type' => null,
                     'description' => null,
                     'is_capturable' => false,
+                    'is_refundable' => false,
                     'captured_at' => null,
                     'created_at' => null,
                 ],

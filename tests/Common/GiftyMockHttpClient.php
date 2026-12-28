@@ -4,6 +4,7 @@ namespace Gifty\Client\Tests\Common;
 
 use Gifty\Client\Exceptions\ApiException;
 use Gifty\Client\HttpClient\GiftyHttpClientInterface;
+use Gifty\Client\HttpClient\SupportsRequestHeaders;
 use GuzzleHttp\Client;
 use GuzzleHttp\Exception\GuzzleException;
 use GuzzleHttp\Handler\MockHandler;
@@ -11,7 +12,7 @@ use GuzzleHttp\HandlerStack;
 use GuzzleHttp\RequestOptions;
 use Psr\Http\Message\ResponseInterface;
 
-final class GiftyMockHttpClient implements GiftyHttpClientInterface
+final class GiftyMockHttpClient implements GiftyHttpClientInterface, SupportsRequestHeaders
 {
 
     /**
@@ -79,12 +80,25 @@ final class GiftyMockHttpClient implements GiftyHttpClientInterface
      */
     public function request(string $method, string $path, array $options = []): ResponseInterface
     {
+        return $this->requestWithHeaders($method, $path, $options, []);
+    }
+
+    /**
+     * @inheritDoc
+     */
+    public function requestWithHeaders(
+        string $method,
+        string $path,
+        array $options,
+        array $headers
+    ): ResponseInterface {
         try {
             return $this->guzzleClient->request(
                 $method,
                 $path,
                 [
-                    RequestOptions::FORM_PARAMS => $options
+                    RequestOptions::FORM_PARAMS => $options,
+                    RequestOptions::HEADERS => $headers
                 ]
             );
         } catch (GuzzleException $e) {
