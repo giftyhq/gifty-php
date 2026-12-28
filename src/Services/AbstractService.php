@@ -151,7 +151,10 @@ abstract class AbstractService
         if (isset($jsonObject->errors[0])) {
             $error = $jsonObject->errors[0];
 
-            throw new ApiException($error->detail, $error->status);
+            throw new ApiException(
+                $error->detail ?? $jsonObject->message ?? 'The server responded with an unknown error.',
+                (int)($error->status ?? $response->getStatusCode())
+            );
         }
 
         if (property_exists($jsonObject, 'data') === false) {
